@@ -6,7 +6,8 @@ allow-lan: {{ default(global.clash.allow_lan, "true") }}
 mode: Rule
 log-level: {{ default(global.clash.log_level, "info") }}
 external-controller: {{ default(global.clash.external_controller, "127.0.0.1:9090") }}
-ipv6: false
+# 顶层开启 IPv6 供字面量目标拨号；DNS 层 ipv6 保持 false，不返回 AAAA。
+ipv6: true
 unified-delay: true
 tcp-concurrent: true
 find-process-mode: strict

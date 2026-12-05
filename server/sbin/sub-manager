@@ -347,10 +347,11 @@ validate_source_and_conversion() {
     # 验证 RULE-SET 模式
     grep -q 'rule-providers:' "$clash_body" || fail "转换结果缺少 rule-providers。"
     grep -q 'RULE-SET,' "$clash_body" || fail "转换结果缺少 RULE-SET 引用。"
-    # 验证 DNS 防泄漏
+    # 验证 DNS 防泄漏与 IPv6 策略
     grep -q 'enhanced-mode: fake-ip' "$clash_body" || fail "转换结果缺少 fake-ip DNS 模式。"
     grep -q 'respect-rules: true' "$clash_body" || fail "转换结果缺少 respect-rules。"
-    grep -q '^ipv6: false' "$clash_body" || fail "转换结果未关闭 IPv6。"
+    grep -q '^ipv6: true' "$clash_body" || fail "转换结果未开启内核 IPv6 支持。"
+    grep -q '^  ipv6: false' "$clash_body" || fail "转换结果未关闭 DNS IPv6 解析。"
     grep -q 'strict-route: true' "$clash_body" || fail "转换结果缺少 strict-route。"
     grep -q 'dns-hijack:' "$clash_body" || fail "转换结果缺少 DNS 劫持配置。"
     # 验证选择持久化：缺了它客户端每次 reload 都会重置为策略组第一项

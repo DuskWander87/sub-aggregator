@@ -8,6 +8,80 @@
 
 ---
 
+## 2026-12-05 钉钉长连接下发 IPv6 字面量，顶层 ipv6 关闭导致隧道连上即断
+
+### 现象
+
+客户端开启代理后，钉钉持续显示「网络异常」，日志中 `is_exception_disconnect=1` 持续增长。
+长连接目标清一色是 IPv6 地址，例如 `[240e:940:a03:3003::15]:443`、`[2408:4001:f00::201]:443`。
+
+### 排查
+
+按域名统计调度服务下发的候选地址族：
+
+```text
+    5  *.dingtalk.com                     IPv4
+   37  *.dingtalk.com                     IPv6
+   42  accelerate.ztna-dingtalk.com       IPv4
+   42  backup.http.dingtalk.com           IPv6
+   42  backup.quic.dingtalk.com           IPv6
+   42  backup.udp.dingtalk.com            IPv6
+    2  lws-desktop.dingtalk.com           IPv6
+    2  lws-eos.dingtalk.com               IPv6
+   42  tls-desktop.dingtalk.com           IPv6
+   42  tls-eos.dingtalk.com               IPv6
+```
+
+`accelerate.ztna-dingtalk.com` 只有 IPv4，其余长连接服务只有 IPv6，说明是调度服务按服务裁剪，
+不是客户端缺少 v6 能力。
+
+对代理端口做 CONNECT 探针：
+
+```text
+[2400:3200::1]:53             200 established / CLOSED-BY-PROXY
+[2408:4001:f00::201]:443      200 established / CLOSED-BY-PROXY
+[240e:940:a03:3003::15]:443   200 established / CLOSED-BY-PROXY
+14.17.79.82:443               200 established / OPEN
+223.5.5.5:53                  200 established / OPEN
+```
+
+同一批 IPv6 目标不经代理的 TCP 基线可达（`Test-NetConnection` 返回 True），IPv4 目标经代理
+保持 OPEN，作为对照。
+
+### 被排除的方向
+
+- 不是客户端没有 IPv6 出口：直连 TCP 基线可达，且目标地址来自调度服务。
+- 不是 DNS 解析失败：目标已经是 IP 字面量，不经过域名解析。
+- 不是规则或 TUN 开关：规则匹配、sniffer、hosts、`route-exclude-address` 都作用在拨号前后，
+  调整它们不改变结果。
+- 不是目标不可达：IPv4 对照连接保持 OPEN。
+
+### 根因
+
+- mihomo 顶层 `ipv6: false` 时内核不建立 IPv6 出站；HTTP CONNECT 应答 `200 Connection
+  established` 后隧道立即关闭。
+- Clash Verge 的 IPv6 是应用级开关，会覆盖订阅里的值；之前把它关掉的，订阅无法打开它。
+  TUN 模式下这个开关还会把 `dns.ipv6` 同步为顶层值。
+- 旧版钉钉（日志中为 7.8.5）的 HTTP CONNECT 对 IPv6 目标发送空 IP（`_OnRequestSend: use ip,
+  ip=`），代理拿不到目标地址；升级到最新版后恢复。
+
+### 解决方案
+
+- `all_base.tpl` 顶层改为 `ipv6: true`，`dns.ipv6` 保持 `false`：允许 IPv6 字面量拨号，DNS
+  仍不返回 AAAA。
+- `sub-manager` 断言顶层 `ipv6: true` 与 DNS 层 `ipv6: false`。
+- Clash Verge 里之前关掉的 IPv6 开关，手动打开。TUN 模式下要保持 DNS 不返回 AAAA，需要开启
+  DNS 覆写并显式写入 `dns.ipv6: false`。
+- 钉钉升级到最新版。
+
+### 验证
+
+- `sub-manager test` 全部通过；转换输出含 `ipv6: true` 和 `dns.ipv6: false`。
+- 客户端运行配置顶层 `ipv6: true`、`dns.ipv6: false`。
+- CONNECT 探针：IPv6 目标 `200/OPEN`，IPv4 对照 `200/OPEN`。
+- 钉钉日志出现 `ip=240e:...` / `ip=2408:...` 和 `kHandshakeDone`，
+  `is_exception_disconnect=1` 不再持续增长。
+
 ## 2026-11-08 证书过期，续期一直卡在 standalone
 
 ### 现象

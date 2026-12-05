@@ -355,7 +355,7 @@ journalctl -u subconverter.service -u nginx.service \
 
 **易变的数字不写死**：订阅个数以 `sub-manager list` 为准，配置行数随节点数和模板浮动。
 
-#### 3.2.1 脚本自动校验的 11 项
+#### 3.2.1 脚本自动校验的 12 项
 
 `validate_source_and_conversion()` 在 `add`（含 `--from-xui`）和 `update` 时逐项检查，任一缺失
 即拒绝应用配置；`sub-manager test` 对每条订阅执行同样的检查，用来在改模板之后发现退化：
@@ -366,7 +366,8 @@ journalctl -u subconverter.service -u nginx.service \
 - `RULE-SET,` 引用存在
 - `enhanced-mode: fake-ip` 存在
 - `respect-rules: true` 存在
-- 全局 `ipv6: false` 存在
+- 全局 `ipv6: true` 存在
+- DNS 层 `ipv6: false` 存在
 - `strict-route: true` 存在
 - `dns-hijack:` 存在
 - `profile.store-selected: true` 存在
@@ -389,7 +390,7 @@ rules 末两条    GEOIP,CN,DIRECT,no-resolve  /  MATCH,🚀节点选择
 profile         store-selected: true
 DNS             enhanced-mode: fake-ip，respect-rules: true，fake-ip-range 198.18.0.1/16
 TUN             enable: true，strict-route: true，dns-hijack ['any:53', 'tcp://any:53']
-全局            ipv6: false
+全局            ipv6: true；DNS 层 ipv6: false
 行数            200 行以内（RULE-SET 模式；内联展开时代为 10000+ 行）
 ```
 

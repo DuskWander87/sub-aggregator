@@ -341,7 +341,8 @@ rename 规则，漏了就没旗子。例如只有一个 inbound（备注「美�
 
 ### 7.1 设计目标
 
-- 禁用 IPv6 DNS 解析，避免绕行。
+- DNS 层不解析 AAAA（`dns.ipv6: false`），避免应用优先走 IPv6；内核层允许 IPv6 字面量目标
+  （顶层 `ipv6: true`），调度服务直接下发 v6 地址时需要。
 - 境外域名默认不在本地解析：Fake-IP 给应用返回假地址，连接以域名交给节点，由节点远端解析。
 - 直连域名和代理节点域名由国内加密 DNS 解析（腾讯 DoH、阿里 DoH）。
 - 仍需本地解析的剩余查询（`fake-ip-filter` 中的境外域名、A/AAAA/HTTPS/SVCB 以外的记录类型）
@@ -351,6 +352,8 @@ rename 规则，漏了就没旗子。例如只有一个 inbound（备注「美�
 - 启用 strict-route 阻止多网卡 DNS 泄漏（Windows/Linux）。
 
 ### 7.2 模板输出的 DNS 配置
+
+顶层 `ipv6: true`。下面只列 DNS 段，其中 `dns.ipv6: false` 关闭 AAAA 解析。
 
 ```yaml
 dns:
@@ -412,7 +415,12 @@ tun:
 
 ### 7.4 客户端前提
 
-- 客户端必须启用 TUN/增强代理模式，DNS 劫持和 strict-route 才能生效。
+- 需要 DNS 劫持和 strict-route 时，客户端必须启用 TUN/增强代理模式。
+- 系统代理模式下 DNS 劫持和 strict-route 不生效，`dns` 段只作用于交给 mihomo 解析的连接。
+- Clash Verge 的 IPv6 开关是应用级设置，会覆盖订阅里的 `ipv6`；之前把它关掉的，需要手动打开一次。
+- TUN 模式下 Clash Verge 会把 `dns.ipv6` 同步为顶层 `ipv6`；若要保持 DNS 不返回 AAAA，需开启
+  DNS 覆写并显式写入 `dns.ipv6: false`。
+- 用钉钉的话，先升级到最新版：旧版本对 IPv6 目标发送空 IP，代理拿不到目标地址。
 - Android 需关闭 Private DNS（设置 > 网络 > 私人 DNS > 关闭），否则系统 DNS over TLS 会绕过
   TUN 劫持。
 - iOS 由 VPN Profile 自动处理 DNS 代理，通常不需额外配置。
@@ -440,7 +448,7 @@ tun:
 | `private-ip-answer = false` | 无直接等效 | Fake-IP 模式下不依赖真实 DNS 应答；geosite 分流降低风险 |
 | `force-remote-dns` | enhanced-mode: fake-ip | 外部域名不在本地解析 |
 | `udp-policy-not-supported-behaviour = REJECT` | 无直接字段 | Mihomo 原生支持 UDP 代理 |
-| IPv6 关闭 | `ipv6: false`（全局和 DNS） | 一致 |
+| IPv6 解析关闭 | `dns.ipv6: false`；全局 `ipv6: true` | 部分一致：Shadowrocket 完全关闭 IPv6，Mihomo 保留 IPv6 字面量拨号 |
 
 ## 8. RULE-SET 规则集模式
 
