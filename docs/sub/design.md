@@ -341,8 +341,9 @@ rename 规则，漏了就没旗子。例如只有一个 inbound（备注「美�
 
 ### 7.1 设计目标
 
-- DNS 层不解析 AAAA（`dns.ipv6: false`），避免应用优先走 IPv6；内核层允许 IPv6 字面量目标
-  （顶层 `ipv6: true`），调度服务直接下发 v6 地址时需要。
+- 模板 DNS 段为 `dns.ipv6: false`，避免应用优先走 IPv6；内核层允许 IPv6 字面量目标
+  （顶层 `ipv6: true`），调度服务直接下发 v6 地址时需要。Clash Verge 在 TUN 模式下会用顶层
+  `ipv6` 覆盖 `dns.ipv6`，见 §7.4。
 - 境外域名默认不在本地解析：Fake-IP 给应用返回假地址，连接以域名交给节点，由节点远端解析。
 - 直连域名和代理节点域名由国内加密 DNS 解析（腾讯 DoH、阿里 DoH）。
 - 仍需本地解析的剩余查询（`fake-ip-filter` 中的境外域名、A/AAAA/HTTPS/SVCB 以外的记录类型）
@@ -418,8 +419,10 @@ tun:
 - 需要 DNS 劫持和 strict-route 时，客户端必须启用 TUN/增强代理模式。
 - 系统代理模式下 DNS 劫持和 strict-route 不生效，`dns` 段只作用于交给 mihomo 解析的连接。
 - Clash Verge 的 IPv6 开关是应用级设置，会覆盖订阅里的 `ipv6`；之前把它关掉的，需要手动打开一次。
-- TUN 模式下 Clash Verge 会把 `dns.ipv6` 同步为顶层 `ipv6`；若要保持 DNS 不返回 AAAA，需开启
-  DNS 覆写并显式写入 `dns.ipv6: false`。
+- TUN 模式下 Clash Verge 会把 `dns.ipv6` 设为顶层 `ipv6` 的值，订阅里的值被忽略；顶层为
+  `true` 时 DNS 返回 AAAA。DNS 覆写里的 `ipv6: false` 会被当作未设置丢弃，`ipv6: true`
+  则会压过 Merge；要保持不返回 AAAA，需在 Merge 配置里加 `dns: {ipv6: false}`，且 DNS
+  覆写里不要设 `ipv6: true`。
 - 用钉钉的话，先升级到最新版：旧版本对 IPv6 目标发送空 IP，代理拿不到目标地址。
 - Android 需关闭 Private DNS（设置 > 网络 > 私人 DNS > 关闭），否则系统 DNS over TLS 会绕过
   TUN 劫持。

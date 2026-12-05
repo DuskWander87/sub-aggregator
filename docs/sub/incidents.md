@@ -61,23 +61,24 @@
 - mihomo 顶层 `ipv6: false` 时内核不建立 IPv6 出站；HTTP CONNECT 应答 `200 Connection
   established` 后隧道立即关闭。
 - Clash Verge 的 IPv6 是应用级开关，会覆盖订阅里的值；之前把它关掉的，订阅无法打开它。
-  TUN 模式下这个开关还会把 `dns.ipv6` 同步为顶层值。
+  TUN 模式下这个开关还会把 `dns.ipv6` 设为顶层 `ipv6` 的值。
 - 旧版钉钉（日志中为 7.8.5）的 HTTP CONNECT 对 IPv6 目标发送空 IP（`_OnRequestSend: use ip,
   ip=`），代理拿不到目标地址；升级到最新版后恢复。
 
 ### 解决方案
 
-- `all_base.tpl` 顶层改为 `ipv6: true`，`dns.ipv6` 保持 `false`：允许 IPv6 字面量拨号，DNS
-  仍不返回 AAAA。
+- `all_base.tpl` 顶层改为 `ipv6: true`，`dns.ipv6` 保持 `false`：允许 IPv6 字面量拨号，模板
+  里的 DNS 配置仍关闭 AAAA 解析。
 - `sub-manager` 断言顶层 `ipv6: true` 与 DNS 层 `ipv6: false`。
-- Clash Verge 里之前关掉的 IPv6 开关，手动打开。TUN 模式下要保持 DNS 不返回 AAAA，需要开启
-  DNS 覆写并显式写入 `dns.ipv6: false`。
+- Clash Verge 里之前关掉的 IPv6 开关，手动打开。TUN 模式下要保持 DNS 不返回 AAAA，需要在
+  Merge 配置里加 `dns: {ipv6: false}`；DNS 覆写里的 `false` 会被当作未设置丢弃，`true`
+  则会压过 Merge，所以覆写里不要设 `ipv6: true`。
 - 钉钉升级到最新版。
 
 ### 验证
 
 - `sub-manager test` 全部通过；转换输出含 `ipv6: true` 和 `dns.ipv6: false`。
-- 客户端运行配置顶层 `ipv6: true`、`dns.ipv6: false`。
+- 客户端运行配置顶层 `ipv6: true`；TUN 模式下 `dns.ipv6` 与顶层一致，同为 `true`。
 - CONNECT 探针：IPv6 目标 `200/OPEN`，IPv4 对照 `200/OPEN`。
 - 钉钉日志出现 `ip=240e:...` / `ip=2408:...` 和 `kHandshakeDone`，
   `is_exception_disconnect=1` 不再持续增长。
