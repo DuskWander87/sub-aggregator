@@ -33,7 +33,7 @@
 ```
 
 `accelerate.ztna-dingtalk.com` 只有 IPv4，其余长连接服务只有 IPv6，说明是调度服务按服务裁剪，
-不是客户端缺少 v6 能力。
+不是客户端缺少 IPv6 能力。
 
 对代理端口做 CONNECT 探针：
 
