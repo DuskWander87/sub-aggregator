@@ -70,9 +70,8 @@
 - `all_base.tpl` 顶层改为 `ipv6: true`，`dns.ipv6` 保持 `false`：允许 IPv6 字面量拨号，模板
   里的 DNS 配置仍关闭 AAAA 解析。
 - `sub-manager` 断言顶层 `ipv6: true` 与 DNS 层 `ipv6: false`。
-- Clash Verge 里之前关掉的 IPv6 开关，手动打开。TUN 模式下要保持 DNS 不返回 AAAA，需要在
-  Merge 配置里加 `dns: {ipv6: false}`；DNS 覆写里的 `false` 会被当作未设置丢弃，`true`
-  则会压过 Merge，所以覆写里不要设 `ipv6: true`。
+- Clash Verge 里之前关掉的 IPv6 开关，手动打开；TUN 模式下保持 DNS 不返回 AAAA 的配置见
+  [design.md](design.md) §7.4。
 - 钉钉升级到最新版。
 
 ### 验证
