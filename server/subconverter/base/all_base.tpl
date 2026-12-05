@@ -6,7 +6,7 @@ allow-lan: {{ default(global.clash.allow_lan, "true") }}
 mode: Rule
 log-level: {{ default(global.clash.log_level, "info") }}
 external-controller: {{ default(global.clash.external_controller, "127.0.0.1:9090") }}
-# 顶层开启 IPv6 供字面量目标拨号；DNS 层 ipv6 保持 false，Clash Verge TUN 模式会跟随顶层。
+# 顶层开启 IPv6 供字面量目标拨号；DNS 段 ipv6 保持 false，Clash Verge TUN 模式会跟随顶层。
 ipv6: true
 unified-delay: true
 tcp-concurrent: true

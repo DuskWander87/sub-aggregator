@@ -417,7 +417,7 @@ tun:
 ### 7.4 客户端前提
 
 - 需要 DNS 劫持和 strict-route 时，客户端必须启用 TUN/增强代理模式。
-- 系统代理模式下 DNS 劫持和 strict-route 不生效，`dns` 段只作用于交给 mihomo 解析的连接。
+- 系统代理模式下 DNS 劫持和 strict-route 不生效，DNS 段只作用于交给 mihomo 解析的连接。
 - Clash Verge 的 IPv6 开关是应用级设置，会覆盖订阅里的 `ipv6`；之前把它关掉的，需要手动打开一次。
 - TUN 模式下 Clash Verge 会把 `dns.ipv6` 设为顶层 `ipv6` 的值，订阅里的值被忽略；顶层为
   `true` 时 DNS 返回 AAAA。

@@ -367,7 +367,7 @@ journalctl -u subconverter.service -u nginx.service \
 - `enhanced-mode: fake-ip` 存在
 - `respect-rules: true` 存在
 - 全局 `ipv6: true` 存在
-- DNS 层 `ipv6: false` 存在
+- DNS 段 `ipv6: false` 存在
 - `strict-route: true` 存在
 - `dns-hijack:` 存在
 - `profile.store-selected: true` 存在
@@ -390,7 +390,7 @@ rules 末两条    GEOIP,CN,DIRECT,no-resolve  /  MATCH,🚀节点选择
 profile         store-selected: true
 DNS             enhanced-mode: fake-ip，respect-rules: true，fake-ip-range 198.18.0.1/16
 TUN             enable: true，strict-route: true，dns-hijack ['any:53', 'tcp://any:53']
-全局            ipv6: true；DNS 层 ipv6: false
+全局            ipv6: true；DNS 段 ipv6: false
 行数            200 行以内（RULE-SET 模式；内联展开时代为 10000+ 行）
 ```
 
